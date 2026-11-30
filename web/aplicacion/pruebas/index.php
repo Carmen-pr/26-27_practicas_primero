@@ -43,7 +43,8 @@ function cuerpo()
             <a href="pagformulario.php">Paginas Formularios</a>
             <a href="pruebaficheros.php">Prueba de Ficheros</a>
             <a href="pruebaimagen.php">Prueba de Imagenes</a>
-
+            <a href="prueba_bd.php">Prueba de Bases de Datos</a>
+            
         </div>
     </div>
 <?php
