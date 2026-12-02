@@ -25,16 +25,48 @@ if (!$bd || $bd->connect_errno)
 
 $bd->set_charset("utf8");
 
-$consulta = mysqli_query($bd, "SELECT * from personas ");
+
+//Generar la consulta para una tabla.
+//Valores iniciales para la consulta.
+$sentSelect="nombre, id_persona";
+$sentFrom="personas";
+$sentWhere="";
+$sentOrder="nombre";
+
+//Miro si hay criterios de filtrado
+if (isset($_POST["f"])) 
+  {
+    $nombre = $_POST["nombre"]?? "";
+
+    if ($nombre) 
+      {
+        $nombre = mb_strtoupper($nombre);
+        $sentWhere = "nombre regexp '.*$nombre.*'"; //Expresiones regulares para filtrar por nombre
+
+      }
+  }
+
+
+//Relleno la sentencia.
+$sentencia = "SELECT $sentSelect" . 
+          " from $sentFrom";
+if ($sentWhere) 
+  $sentencia .= " where $sentWhere";
+if ($sentOrder) 
+  $sentencia .= " order by $sentOrder";
+
+
+$consulta = mysqli_query($bd, $sentencia);
 
 
 
-$fila = [];
+$f = []; 
 while ($fila = mysqli_fetch_assoc($consulta)) {
-    $fila["enlace"] = "<a href=\abrir.php?id={$fila["id_persona"]}\">";
-    
-
-
+    $fila["enlace"] = "<a href=\"prueba_bd_abrir.php?id={$fila["id_persona"]}\">" . // <-- CORREGIDO: comillas y puntos de concatenación
+    "<img src=\"/imagenes/24x24/ver.png\" alt=\"ver\" title=\"ver\"></a>" .
+    "<a href=\"prueba_bd_modificar.php?id={$fila["id_persona"]}\">" .
+    "<img src=\"/imagenes/24x24/modificar.png\" alt=\"modificar\" title=\"modificar\"></a>";
+    $f[] = $fila; 
 }
 //$fila = mysqli_fetch_assoc($consulta);
 
@@ -57,7 +89,7 @@ inicioCabecera("APLICACION PRIMER TRIMESTRE");
 cabecera();
 finCabecera();
 inicioCuerpo("Base de Datos" , $barra);
-cuerpo();  //llamo a la vista
+cuerpo($f);  
 finCuerpo();
 // **********************************************************
 
@@ -72,11 +104,16 @@ function cabecera()
 }
 
 //vista
-function cuerpo()
+function cuerpo($f) 
 {
 ?>
 
   <br><br>
+  Criterios de filtrado<br>
+  <form method="post">
+    nombre: <input type="text" name="nombre"><br>
+    <input type="submit" name="f" value="filtrar"><br>
+  </form> 
   <table>
     <thead>
       <tr>
