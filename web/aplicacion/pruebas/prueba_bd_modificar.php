@@ -84,6 +84,10 @@ if (isset($_POST["id"]))
     if (!$errores)
       {
         //se almacenan los datos en la base de datos.
+        //convertir/escapar los datos para que no se rompa la consulta.
+        $nombre=mysqli_real_escape_string($bd, $nombre);
+
+
         $sentencia="UPDATE personas set ".
                      " nombre='$nombre' ".
                       " where id_persona=$id";
