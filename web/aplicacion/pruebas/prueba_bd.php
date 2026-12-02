@@ -104,7 +104,7 @@ function cabecera()
 }
 
 //vista
-function cuerpo($f) 
+function cuerpo(array $f) 
 {
 ?>
 
